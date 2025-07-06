@@ -1,0 +1,257 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "creation": "2025-07-01 00:37:12.026117",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "request_type",
+  "change_type",
+  "targrt_user",
+  "new_password",
+  "confirm_new_password",
+  "column_break_tlbp",
+  "status",
+  "approver",
+  "date_of_request",
+  "requested_by",
+  "requested_by_name",
+  "new_user_information_section",
+  "nu_email",
+  "nu_first_name",
+  "nu_middle_name",
+  "nu_last_name",
+  "column_break_flff",
+  "nu_language",
+  "nu_time_zone",
+  "nu_send_welcome_email",
+  "new_user_role_and_role_profile_section",
+  "role_profile_name",
+  "roles_html",
+  "roles",
+  "new_user_module_and_module_profile_section",
+  "module_profile",
+  "modules_html",
+  "block_modules",
+  "section_break_bydf",
+  "user_permission_table"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Naming Series",
+   "options": "UAR-.YY.-"
+  },
+  {
+   "fieldname": "request_type",
+   "fieldtype": "Select",
+   "label": "Request Type",
+   "options": "\nNew User\nChange Existing User"
+  },
+  {
+   "depends_on": "eval:doc.request_type==\"Change Existing User\"",
+   "fieldname": "change_type",
+   "fieldtype": "Select",
+   "label": "Change Type",
+   "mandatory_depends_on": "eval:doc.request_type==\"Change Existing User\"",
+   "options": "\nEdit User Data / Roles\nDeactivate User\nPassword Reset"
+  },
+  {
+   "fieldname": "column_break_tlbp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nSubmitted for Approval\nApproved\nApplied"
+  },
+  {
+   "fieldname": "approver",
+   "fieldtype": "Link",
+   "label": "Approver",
+   "options": "User"
+  },
+  {
+   "default": "Today",
+   "fieldname": "date_of_request",
+   "fieldtype": "Date",
+   "label": "Date of Request"
+  },
+  {
+   "fieldname": "requested_by",
+   "fieldtype": "Link",
+   "label": "Requested By (Email)",
+   "options": "User"
+  },
+  {
+   "fetch_from": "requested_by.full_name",
+   "fieldname": "requested_by_name",
+   "fieldtype": "Data",
+   "label": "Requested By (Name)"
+  },
+  {
+   "fieldname": "nu_email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "nu_first_name",
+   "fieldtype": "Data",
+   "label": "First Name"
+  },
+  {
+   "fieldname": "nu_middle_name",
+   "fieldtype": "Data",
+   "label": "Middle Name"
+  },
+  {
+   "fieldname": "nu_last_name",
+   "fieldtype": "Data",
+   "label": "Last Name"
+  },
+  {
+   "fieldname": "column_break_flff",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "nu_language",
+   "fieldtype": "Link",
+   "label": "Language",
+   "options": "Language"
+  },
+  {
+   "fieldname": "nu_time_zone",
+   "fieldtype": "Autocomplete",
+   "label": "Time Zone"
+  },
+  {
+   "bold": 1,
+   "default": "1",
+   "fieldname": "nu_send_welcome_email",
+   "fieldtype": "Check",
+   "label": "Send Welcome Email"
+  },
+  {
+   "fieldname": "user_permission_table",
+   "fieldtype": "Table",
+   "label": "User Permission Table",
+   "options": "New User Perm Table"
+  },
+  {
+   "depends_on": "eval:(doc.request_type === \"Change Existing User\" && doc.change_type === \"Edit User Data / Roles\")",
+   "fieldname": "section_break_bydf",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "roles_html",
+   "fieldtype": "HTML",
+   "label": "Roles HTML"
+  },
+  {
+   "fieldname": "roles",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "label": "Roles Assigned",
+   "options": "Has Role",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "modules_html",
+   "fieldtype": "HTML",
+   "label": "Modules HTML"
+  },
+  {
+   "fieldname": "block_modules",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "label": "Block Modules",
+   "options": "Block Module",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "module_profile",
+   "fieldtype": "Link",
+   "label": "Module Profile",
+   "options": "Module Profile"
+  },
+  {
+   "fieldname": "role_profile_name",
+   "fieldtype": "Link",
+   "label": "Role Profile",
+   "options": "Role Profile"
+  },
+  {
+   "depends_on": "eval:doc.change_type === \"Deactivate User\"",
+   "fieldname": "targrt_user",
+   "fieldtype": "Link",
+   "label": "Targrt User",
+   "options": "User"
+  },
+  {
+   "depends_on": "eval:(doc.request_type === \"Change Existing User\" && doc.change_type === \"Password Reset\")",
+   "fieldname": "new_password",
+   "fieldtype": "Password",
+   "label": "New Password",
+   "mandatory_depends_on": "eval:(doc.request_type === \"Change Existing User\" && doc.change_type === \"Password Reset\")"
+  },
+  {
+   "depends_on": "eval:(doc.request_type === \"Change Existing User\" && doc.change_type === \"Password Reset\")",
+   "fieldname": "confirm_new_password",
+   "fieldtype": "Password",
+   "label": "Confirm New Password",
+   "mandatory_depends_on": "eval:(doc.request_type === \"Change Existing User\" && doc.change_type === \"Password Reset\")"
+  },
+  {
+   "depends_on": "eval:(doc.request_type === \"Change Existing User\" && doc.change_type === \"Edit User Data / Roles\")",
+   "fieldname": "new_user_role_and_role_profile_section",
+   "fieldtype": "Section Break",
+   "label": "New User Role and Role Profile "
+  },
+  {
+   "depends_on": "eval:(doc.request_type === \"Change Existing User\" && doc.change_type === \"Edit User Data / Roles\")",
+   "fieldname": "new_user_module_and_module_profile_section",
+   "fieldtype": "Section Break",
+   "label": "New User Module and Module Profile"
+  },
+  {
+   "depends_on": "eval:doc.request_type==\"New User\"",
+   "fieldname": "new_user_information_section",
+   "fieldtype": "Section Break",
+   "label": "New User Information"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-07-06 15:32:29.920213",
+ "modified_by": "Administrator",
+ "module": "Etms Permissions Controller",
+ "name": "User Access Request",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "a.taher@ebkartms.com",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
