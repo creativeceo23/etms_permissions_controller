@@ -69,7 +69,8 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "Draft\nSubmitted for Approval\nApproved\nApplied"
+   "options": "Draft\nSubmitted for Approval\nApproved\nApplied",
+   "read_only": 1
   },
   {
    "fieldname": "approver",
@@ -188,10 +189,11 @@
    "options": "Role Profile"
   },
   {
-   "depends_on": "eval:doc.change_type === \"Deactivate User\"",
+   "depends_on": "eval:(doc.change_type === \"Deactivate User\" || doc.change_type === \"Edit User Data / Roles\")",
    "fieldname": "targrt_user",
    "fieldtype": "Link",
    "label": "Targrt User",
+   "mandatory_depends_on": "eval:(doc.change_type === \"Deactivate User\" || doc.change_type === \"Edit User Data / Roles\")",
    "options": "User"
   },
   {
@@ -230,7 +232,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-07-06 15:32:29.920213",
+ "modified": "2025-07-06 17:50:00.141808",
  "modified_by": "Administrator",
  "module": "Etms Permissions Controller",
  "name": "User Access Request",
@@ -246,6 +248,30 @@
    "read": 1,
    "report": 1,
    "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "ETMS Profile-Perms Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "ETMS Profile-Perms User",
    "share": 1,
    "write": 1
   }
