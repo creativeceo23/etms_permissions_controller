@@ -17,11 +17,9 @@ frappe.ui.form.on('User Access Request', {
                 return; 
             }
 
-            // ✅ لو الإيميل صحيح شيل اللون الأحمر
             const email_input = frm.get_field("nu_email").input;
             $(email_input).css("border-color", "");
 
-            // ✅ استدعاء الميثود
             frappe.call({
                 method: "etms_permissions_controller.etms_permissions_controller.features.create_user.create_user_from_access_request",
                 args: { docname: frm.doc.name },
