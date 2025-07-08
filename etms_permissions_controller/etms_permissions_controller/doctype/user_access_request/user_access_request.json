@@ -30,10 +30,12 @@
   "new_user_role_and_role_profile_section",
   "role_profile_name",
   "roles_html",
+  "roles_data",
   "roles",
   "new_user_module_and_module_profile_section",
   "module_profile",
   "modules_html",
+  "modules_data",
   "block_modules",
   "section_break_bydf",
   "user_permission_table"
@@ -166,7 +168,8 @@
   {
    "fieldname": "modules_html",
    "fieldtype": "HTML",
-   "label": "Modules HTML"
+   "label": "Modules HTML",
+   "read_only_depends_on": "doc.module_profile"
   },
   {
    "fieldname": "block_modules",
@@ -211,13 +214,13 @@
    "mandatory_depends_on": "eval:(doc.request_type === \"Change Existing User\" && doc.change_type === \"Password Reset\")"
   },
   {
-   "depends_on": "eval:(doc.request_type === \"Change Existing User\" && doc.change_type === \"Edit User Data / Roles\")",
+   "depends_on": "eval:(doc.request_type === \"Change Existing User\" && doc.change_type === \"Edit User Data / Roles\") || (doc.request_type === \"New User\")",
    "fieldname": "new_user_role_and_role_profile_section",
    "fieldtype": "Section Break",
    "label": "New User Role and Role Profile "
   },
   {
-   "depends_on": "eval:(doc.request_type === \"Change Existing User\" && doc.change_type === \"Edit User Data / Roles\")",
+   "depends_on": "eval:(doc.request_type === \"Change Existing User\" && doc.change_type === \"Edit User Data / Roles\") || (doc.request_type === \"New User\")",
    "fieldname": "new_user_module_and_module_profile_section",
    "fieldtype": "Section Break",
    "label": "New User Module and Module Profile"
@@ -227,12 +230,22 @@
    "fieldname": "new_user_information_section",
    "fieldtype": "Section Break",
    "label": "New User Information"
+  },
+  {
+   "fieldname": "roles_data",
+   "fieldtype": "Text",
+   "label": "Role Data"
+  },
+  {
+   "fieldname": "modules_data",
+   "fieldtype": "Text",
+   "label": "Module Data"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-07-06 17:50:00.141808",
+ "modified": "2025-07-08 18:37:02.037836",
  "modified_by": "Administrator",
  "module": "Etms Permissions Controller",
  "name": "User Access Request",
