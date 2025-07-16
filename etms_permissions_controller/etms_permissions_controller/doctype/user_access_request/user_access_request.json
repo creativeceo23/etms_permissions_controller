@@ -9,6 +9,7 @@
   "naming_series",
   "request_type",
   "change_type",
+  "user_password",
   "targrt_user",
   "new_password",
   "confirm_new_password",
@@ -71,7 +72,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "Draft\nSubmitted for Approval\nApproved\nApplied",
+   "options": "Draft\nRejected\nSubmitted for Approval\nApproved\nApplied",
    "read_only": 1
   },
   {
@@ -102,12 +103,14 @@
    "fieldname": "nu_email",
    "fieldtype": "Data",
    "label": "Email",
+   "mandatory_depends_on": "eval: (doc.request_type === \"New User\")",
    "options": "Email"
   },
   {
    "fieldname": "nu_first_name",
    "fieldtype": "Data",
-   "label": "First Name"
+   "label": "First Name",
+   "mandatory_depends_on": "eval: (doc.request_type === \"New User\")"
   },
   {
    "fieldname": "nu_middle_name",
@@ -117,7 +120,8 @@
   {
    "fieldname": "nu_last_name",
    "fieldtype": "Data",
-   "label": "Last Name"
+   "label": "Last Name",
+   "mandatory_depends_on": "eval: (doc.request_type === \"New User\")"
   },
   {
    "fieldname": "column_break_flff",
@@ -127,6 +131,7 @@
    "fieldname": "nu_language",
    "fieldtype": "Link",
    "label": "Language",
+   "mandatory_depends_on": "eval: (doc.request_type === \"New User\")",
    "options": "Language"
   },
   {
@@ -234,18 +239,26 @@
   {
    "fieldname": "roles_data",
    "fieldtype": "Text",
+   "hidden": 1,
    "label": "Role Data"
   },
   {
    "fieldname": "modules_data",
    "fieldtype": "Text",
+   "hidden": 1,
    "label": "Module Data"
+  },
+  {
+   "depends_on": "eval:(doc.request_type === \"New User\")",
+   "fieldname": "user_password",
+   "fieldtype": "Password",
+   "label": "User Password"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-07-08 18:37:02.037836",
+ "modified": "2025-07-14 00:14:23.825559",
  "modified_by": "Administrator",
  "module": "Etms Permissions Controller",
  "name": "User Access Request",

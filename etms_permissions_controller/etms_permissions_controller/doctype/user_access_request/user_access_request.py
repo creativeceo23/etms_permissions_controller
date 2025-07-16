@@ -4,21 +4,9 @@
 import frappe
 from frappe.model.document import Document
 
-STANDARD_USERS = ["Administrator", "Guest"]
-
 class UserAccessRequest(Document):
-
-        
     def onload(self):
-        all_modules = frappe.get_all(
-            "Module Def",
-            filters={"restrict_to_domain": ("in", [None, ""])} ,
-            fields=["name"]
-        )
-        module_names = [m.name for m in all_modules]
-
-        # ✨ بس نعمل تحميل افتراضي لو الجدول فاضي ومفيش module_profile
-        if not self.module_profile and not self.block_modules:
-            self.set("block_modules", [{"module": m} for m in module_names])
-
-        self.set_onload("all_modules", module_names)
+        # Set modules directly in onload_data
+        from frappe.config import get_modules_from_all_apps
+        modules = sorted({m.get("module_name") for m in get_modules_from_all_apps()})
+        self.set_onload('all_modules', modules)

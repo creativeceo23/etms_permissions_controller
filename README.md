@@ -39,3 +39,46 @@ This app can use GitHub Actions for CI. The following workflows are configured:
 ### License
 
 mit
+
+```
+etms_permissions_controller
+├─ .editorconfig
+├─ .eslintrc
+├─ .pre-commit-config.yaml
+├─ README.md
+├─ etms_permissions_controller
+│  ├─ __init__.py
+│  ├─ config
+│  │  └─ __init__.py
+│  ├─ etms_permissions_controller
+│  │  ├─ __init__.py
+│  │  ├─ doctype
+│  │  │  ├─ __init__.py
+│  │  │  ├─ new_user_perm_table
+│  │  │  │  ├─ __init__.py
+│  │  │  │  ├─ new_user_perm_table.json
+│  │  │  │  └─ new_user_perm_table.py
+│  │  │  └─ user_access_request
+│  │  │     ├─ __init__.py
+│  │  │     ├─ test_user_access_request.py
+│  │  │     ├─ user_access_request.js
+│  │  │     ├─ user_access_request.json
+│  │  │     └─ user_access_request.py
+│  │  └─ features
+│  │     └─ create_user.py
+│  ├─ hooks.py
+│  ├─ modules.txt
+│  ├─ patches.txt
+│  ├─ public
+│  │  ├─ css
+│  │  └─ js
+│  ├─ templates
+│  │  ├─ __init__.py
+│  │  ├─ includes
+│  │  └─ pages
+│  │     └─ __init__.py
+│  └─ www
+├─ license.txt
+└─ pyproject.toml
+
+```
