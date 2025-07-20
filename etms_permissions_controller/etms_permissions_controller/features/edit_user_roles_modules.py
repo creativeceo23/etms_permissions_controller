@@ -55,6 +55,9 @@ def edit_user_role_and_module(docname):
         # Save the user
         user.save(ignore_permissions=True)
 
+        frappe.db.set_value("User Access Request", docname, "status", "Applied")
+        frappe.db.commit()
+
         return {
             "status": "success",
             "message": f"User {doc.target_user} roles and modules updated successfully."
