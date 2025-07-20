@@ -23,7 +23,7 @@ frappe.ui.form.on('User Access Request', {
                 switch (frm.doc.change_type) {
                     case "Edit User Data / Roles":
                         frm.add_custom_button(__("Update User"), function () {
-                            // Will implement later
+                            update_existing_user(frm);
                         }, __('Actions'));
                         break;
 
@@ -51,19 +51,14 @@ frappe.ui.form.on('User Access Request', {
                 break;
 
             case "Submitted for Approval":
-                frm.add_custom_button(__("Approve"), function () {
-                    set_status(frm, "Approved");
-                }, __('Workflow'));
-
-                frm.add_custom_button(__("Reject"), function () {
-                    set_status(frm, "Rejected");
-                }, __('Workflow'));
-                break;
-
-            case "Approved":
                 if (frappe.user.has_role("ETMS Profile-Perms Manager")) {
-                    frm.add_custom_button(__("Mark as Applied"), function () {
-                        set_status(frm, "Applied");
+
+                    frm.add_custom_button(__("Approve"), function () {
+                        set_status(frm, "Approved");
+                    }, __('Workflow'));
+
+                    frm.add_custom_button(__("Reject"), function () {
+                        set_status(frm, "Rejected");
                     }, __('Workflow'));
                 }
                 break;
@@ -259,7 +254,7 @@ function create_user(frm) {
 
 function deactivate_user(frm) {
     // First validate that we have a target user
-    if (!frm.doc.targrt_user) {
+    if (!frm.doc.target_user) {
         frappe.msgprint({
             title: __('Error'),
             message: __('No target user specified in this request'),
@@ -294,6 +289,47 @@ function deactivate_user(frm) {
                 },
                 freeze: true,
                 freeze_message: __('Deactivating user...')
+            });
+        }
+    );
+}
+
+function update_existing_user(frm) {
+    if (!frm.doc.target_user) {
+        frappe.msgprint({
+            title: __('Error'),
+            message: __('No target user specified in this request'),
+            indicator: 'red'
+        });
+        return;
+    }
+
+    frappe.confirm(
+        __('Are you sure you want to apply these changes to user {0}?', [frm.doc.target_user]),
+        function () {
+            frappe.call({
+                method: "etms_permissions_controller.etms_permissions_controller.features.edit_user_roles_modules.edit_user_role_and_module",
+                args: {
+                    docname: frm.doc.name
+                },
+                callback: function (r) {
+                    if (r.exc) {
+                        frappe.msgprint({
+                            title: __('Error'),
+                            message: __('Update failed'),
+                            indicator: 'red'
+                        });
+                    } else {
+                        frappe.msgprint({
+                            title: __('Success'),
+                            message: r.message.message || __('User updated successfully'),
+                            indicator: 'green'
+                        });
+                        frm.reload_doc();
+                    }
+                },
+                freeze: true,
+                freeze_message: __('Applying changes...')
             });
         }
     );

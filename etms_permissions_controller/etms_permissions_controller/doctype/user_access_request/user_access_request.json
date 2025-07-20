@@ -10,7 +10,7 @@
   "request_type",
   "change_type",
   "user_password",
-  "targrt_user",
+  "target_user",
   "new_password",
   "confirm_new_password",
   "column_break_tlbp",
@@ -200,14 +200,6 @@
    "options": "Role Profile"
   },
   {
-   "depends_on": "eval:(doc.change_type === \"Deactivate User\" || doc.change_type === \"Edit User Data / Roles\")",
-   "fieldname": "targrt_user",
-   "fieldtype": "Link",
-   "label": "Targrt User",
-   "mandatory_depends_on": "eval:(doc.change_type === \"Deactivate User\" || doc.change_type === \"Edit User Data / Roles\")",
-   "options": "User"
-  },
-  {
    "depends_on": "eval:(doc.request_type === \"Change Existing User\" && doc.change_type === \"Password Reset\")",
    "fieldname": "new_password",
    "fieldtype": "Password",
@@ -256,12 +248,20 @@
    "fieldname": "user_password",
    "fieldtype": "Password",
    "label": "User Password"
+  },
+  {
+   "depends_on": "eval:(doc.change_type === \"Deactivate User\" || doc.change_type === \"Edit User Data / Roles\")",
+   "fieldname": "target_user",
+   "fieldtype": "Link",
+   "label": "Target User",
+   "mandatory_depends_on": "eval:(doc.change_type === \"Deactivate User\" || doc.change_type === \"Edit User Data / Roles\")",
+   "options": "User"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-07-20 04:49:26.018600",
+ "modified": "2025-07-20 05:28:59.972732",
  "modified_by": "Administrator",
  "module": "Etms Permissions Controller",
  "name": "User Access Request",
