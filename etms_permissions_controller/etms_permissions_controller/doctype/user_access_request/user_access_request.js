@@ -259,7 +259,7 @@ function create_user(frm) {
 
 function deactivate_user(frm) {
     // First validate that we have a target user
-    if (!frm.doc.target_user) {
+    if (!frm.doc.targrt_user) {
         frappe.msgprint({
             title: __('Error'),
             message: __('No target user specified in this request'),
@@ -272,7 +272,7 @@ function deactivate_user(frm) {
         __('Are you sure you want to deactivate user {0}?', [frm.doc.target_user]),
         function () {
             frappe.call({
-                method: "etms_permissions_controller.features.deactivate_user.deactivate_user_from_access_request",
+                method: "etms_permissions_controller.etms_permissions_controller.features.deactivate_user.deactivate_user_from_access_request",
                 args: {
                     docname: frm.doc.name
                 },

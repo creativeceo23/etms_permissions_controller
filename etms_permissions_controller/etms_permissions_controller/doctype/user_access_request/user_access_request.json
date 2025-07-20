@@ -52,6 +52,7 @@
   {
    "fieldname": "request_type",
    "fieldtype": "Select",
+   "in_list_view": 1,
    "label": "Request Type",
    "options": "\nNew User\nChange Existing User"
   },
@@ -71,6 +72,7 @@
    "default": "Draft",
    "fieldname": "status",
    "fieldtype": "Select",
+   "in_list_view": 1,
    "label": "Status",
    "options": "Draft\nRejected\nSubmitted for Approval\nApproved\nApplied",
    "read_only": 1
@@ -85,6 +87,7 @@
    "default": "Today",
    "fieldname": "date_of_request",
    "fieldtype": "Date",
+   "in_list_view": 1,
    "label": "Date of Request"
   },
   {
@@ -258,7 +261,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-07-14 00:14:23.825559",
+ "modified": "2025-07-20 04:49:26.018600",
  "modified_by": "Administrator",
  "module": "Etms Permissions Controller",
  "name": "User Access Request",

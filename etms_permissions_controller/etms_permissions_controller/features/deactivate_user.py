@@ -2,25 +2,33 @@
 import frappe
 from frappe.utils.password import get_decrypted_password
 
+
+@frappe.whitelist()
 def deactivate_user_from_access_request(docname):
     """
     Deactivate a user based on an approved User Access Request
     
     Args:
         docname (str): Name of the User Access Request document
+
     """
+
+
+
     try:
         # Get the access request document
         access_request = frappe.get_doc("User Access Request", docname)
+
         
-        if not access_request.target_user:
+        if not access_request.targrt_user:
+            
             frappe.throw("No target user specified in the request")
             
         if access_request.status != "Approved":
             frappe.throw("Only approved requests can be processed")
             
         # Get the user document
-        user = frappe.get_doc("User", access_request.target_user)
+        user = frappe.get_doc("User", access_request.targrt_user)
         
         if not user.enabled:
             frappe.msgprint(f"User {user.name} is already deactivated")
