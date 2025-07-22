@@ -35,9 +35,10 @@ frappe.ui.form.on('User Access Request', {
 
                     case "Password Reset":
                         frm.add_custom_button(__("Reset Password"), function () {
-                            // Will implement later
+                            reset_user_password(frm);
                         }, __('Actions'));
                         break;
+
                 }
             }
         }
@@ -330,6 +331,93 @@ function update_existing_user(frm) {
                 },
                 freeze: true,
                 freeze_message: __('Applying changes...')
+            });
+        }
+    );
+}
+
+
+function reset_user_password(frm) {
+    // Validate all required fields
+    if (!frm.doc.target_user) {
+        frappe.msgprint({
+            title: __('Error'),
+            message: __('No target user specified in this request'),
+            indicator: 'red'
+        });
+        return;
+    }
+
+    if (!frm.doc.new_password) {
+        frappe.msgprint({
+            title: __('Error'),
+            message: __('New password is required'),
+            indicator: 'red'
+        });
+        frm.set_focus('new_password');
+        return;
+    }
+
+    if (!frm.doc.confirm_new_password) {
+        frappe.msgprint({
+            title: __('Error'),
+            message: __('Please confirm the new password'),
+            indicator: 'red'
+        });
+        frm.set_focus('confirm_new_password');
+        return;
+    }
+
+    if (frm.doc.new_password !== frm.doc.confirm_new_password) {
+        frappe.msgprint({
+            title: __('Error'),
+            message: __('New password and confirmation password do not match'),
+            indicator: 'red'
+        });
+        // Clear the confirmation field to force re-entry
+        frm.set_value('confirm_new_password', '');
+        frm.set_focus('confirm_new_password');
+        return;
+    }
+
+    // Password strength validation
+    if (frm.doc.new_password.length < 8) {
+        frappe.msgprint({
+            title: __('Error'),
+            message: __('Password must be at least 8 characters long'),
+            indicator: 'red'
+        });
+        return;
+    }
+
+    frappe.confirm(
+        __('Are you sure you want to reset password for user {0}?', [frm.doc.target_user]),
+        function () {
+            frappe.call({
+                method: "etms_permissions_controller.etms_permissions_controller.features.password_reset.reset_user_password_from_access_request",
+                args: {
+                    docname: frm.doc.name
+                },
+                callback: function (r) {
+                    if (r.exc) {
+                        frappe.msgprint({
+                            title: __('Error'),
+                            message: __('Password reset failed: {0}', [r.message.message || '']),
+                            indicator: 'red'
+                        });
+                    } else {
+                        frappe.msgprint({
+                            title: __('Success'),
+                            message: r.message.message || __('Password reset successfully'),
+                            indicator: 'green'
+                        });
+                        // Don't clear password fields as requested
+                        frm.refresh_fields();
+                        frm.reload_doc();
+                    }
+                },
+                freeze: true,
+                freeze_message: __('Resetting password...')
             });
         }
     );

@@ -250,18 +250,18 @@
    "label": "User Password"
   },
   {
-   "depends_on": "eval:(doc.change_type === \"Deactivate User\" || doc.change_type === \"Edit User Data / Roles\")",
+   "depends_on": "eval:(doc.change_type === \"Deactivate User\" || doc.change_type === \"Edit User Data / Roles\" || doc.change_type === \"Password Reset\" )",
    "fieldname": "target_user",
    "fieldtype": "Link",
    "label": "Target User",
-   "mandatory_depends_on": "eval:(doc.change_type === \"Deactivate User\" || doc.change_type === \"Edit User Data / Roles\")",
+   "mandatory_depends_on": "eval:(doc.change_type === \"Deactivate User\" || doc.change_type === \"Edit User Data / Roles\" || doc.change_type === \"Password Reset\" )",
    "options": "User"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-07-20 05:28:59.972732",
+ "modified": "2025-07-22 06:36:27.168692",
  "modified_by": "Administrator",
  "module": "Etms Permissions Controller",
  "name": "User Access Request",
