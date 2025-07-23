@@ -6,6 +6,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "details_section",
   "naming_series",
   "request_type",
   "change_type",
@@ -19,6 +20,25 @@
   "date_of_request",
   "requested_by",
   "requested_by_name",
+  "user_readonly_data_section",
+  "r_email",
+  "r_first_name",
+  "r_middle_name",
+  "r_last_name",
+  "column_break_tvrf",
+  "r_language",
+  "r_time_zone",
+  "r_send_welcome_email",
+  "user_readonly_role_section",
+  "r_role_profile",
+  "r_role_html",
+  "r_role_assign",
+  "user_readonly_module_section",
+  "r_module_profile",
+  "r_module_html",
+  "r_block_module",
+  "user_read_only_user_permissions_section",
+  "r_user_permission_table",
   "new_user_information_section",
   "nu_email",
   "nu_first_name",
@@ -38,7 +58,7 @@
   "modules_html",
   "modules_data",
   "block_modules",
-  "section_break_bydf",
+  "user_permissions_section",
   "user_permission_table"
  ],
  "fields": [
@@ -52,7 +72,6 @@
   {
    "fieldname": "request_type",
    "fieldtype": "Select",
-   "in_list_view": 1,
    "label": "Request Type",
    "options": "\nNew User\nChange Existing User"
   },
@@ -60,6 +79,7 @@
    "depends_on": "eval:doc.request_type==\"Change Existing User\"",
    "fieldname": "change_type",
    "fieldtype": "Select",
+   "in_list_view": 1,
    "label": "Change Type",
    "mandatory_depends_on": "eval:doc.request_type==\"Change Existing User\"",
    "options": "\nEdit User Data / Roles\nDeactivate User\nPassword Reset"
@@ -154,11 +174,6 @@
    "fieldtype": "Table",
    "label": "User Permission Table",
    "options": "New User Perm Table"
-  },
-  {
-   "depends_on": "eval:(doc.request_type === \"Change Existing User\" && doc.change_type === \"Edit User Data / Roles\")",
-   "fieldname": "section_break_bydf",
-   "fieldtype": "Section Break"
   },
   {
    "fieldname": "roles_html",
@@ -256,12 +271,162 @@
    "label": "Target User",
    "mandatory_depends_on": "eval:(doc.change_type === \"Deactivate User\" || doc.change_type === \"Edit User Data / Roles\" || doc.change_type === \"Password Reset\" )",
    "options": "User"
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval: doc.change_type == \"Edit User Data / Roles\"",
+   "fieldname": "user_readonly_data_section",
+   "fieldtype": "Section Break",
+   "label": "User Readonly Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_tvrf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "target_user.email",
+   "fetch_if_empty": 1,
+   "fieldname": "r_email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "target_user.first_name",
+   "fieldname": "r_first_name",
+   "fieldtype": "Data",
+   "label": "First Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "target_user.middle_name",
+   "fieldname": "r_middle_name",
+   "fieldtype": "Data",
+   "label": "Middle Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "target_user.last_name",
+   "fieldname": "r_last_name",
+   "fieldtype": "Data",
+   "label": "Last Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "target_user.language",
+   "fieldname": "r_language",
+   "fieldtype": "Link",
+   "label": "Language",
+   "options": "Language",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "target_user.time_zone",
+   "fieldname": "r_time_zone",
+   "fieldtype": "Autocomplete",
+   "label": "Time Zone",
+   "read_only": 1
+  },
+  {
+   "bold": 1,
+   "default": "1",
+   "fetch_from": "target_user.send_welcome_email",
+   "fieldname": "r_send_welcome_email",
+   "fieldtype": "Check",
+   "label": "Send Welcome Email",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval: doc.change_type == \"Edit User Data / Roles\"",
+   "fieldname": "user_readonly_role_section",
+   "fieldtype": "Section Break",
+   "label": "User Readonly Role",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "target_user.role_profile_name",
+   "fieldname": "r_role_profile",
+   "fieldtype": "Link",
+   "label": "Role Profile",
+   "options": "Role Profile",
+   "read_only": 1
+  },
+  {
+   "fieldname": "r_role_html",
+   "fieldtype": "HTML",
+   "label": "Roles HTML"
+  },
+  {
+   "fieldname": "r_role_assign",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "label": "Roles Assigned",
+   "options": "Has Role",
+   "print_hide": 1
+  },
+  {
+   "depends_on": "eval:(doc.request_type === \"Change Existing User\" && doc.change_type === \"Edit User Data / Roles\")",
+   "fieldname": "user_permissions_section",
+   "fieldtype": "Section Break",
+   "label": "User Permissions"
+  },
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval: doc.change_type == \"Edit User Data / Roles\"",
+   "fieldname": "user_readonly_module_section",
+   "fieldtype": "Section Break",
+   "label": "User Readonly Module",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "target_user.module_profile",
+   "fieldname": "r_module_profile",
+   "fieldtype": "Link",
+   "label": "Module Profile",
+   "options": "Module Profile",
+   "read_only": 1
+  },
+  {
+   "fieldname": "r_module_html",
+   "fieldtype": "HTML",
+   "label": "Modules HTML",
+   "read_only_depends_on": "doc.module_profile"
+  },
+  {
+   "fieldname": "r_block_module",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "label": "Block Modules",
+   "options": "Block Module",
+   "print_hide": 1
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval: doc.change_type == \"Edit User Data / Roles\"",
+   "fieldname": "user_read_only_user_permissions_section",
+   "fieldtype": "Section Break",
+   "label": "User Read Only User Permissions"
+  },
+  {
+   "fieldname": "r_user_permission_table",
+   "fieldtype": "Table",
+   "label": "User Permission Table",
+   "options": "New User Perm Table",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-07-22 06:36:27.168692",
+ "modified": "2025-07-23 09:42:56.299201",
  "modified_by": "Administrator",
  "module": "Etms Permissions Controller",
  "name": "User Access Request",

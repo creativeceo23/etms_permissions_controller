@@ -49,6 +49,9 @@ def create_user_from_access_request(docname):
         
         frappe.db.commit()
 
+        user.add_comment("Comment", f"User Created via access request {docname}")
+
+
         # Return success response
         return {
             "success": True,

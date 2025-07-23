@@ -38,7 +38,6 @@ frappe.ui.form.on('User Access Request', {
                             reset_user_password(frm);
                         }, __('Actions'));
                         break;
-
                 }
             }
         }
@@ -53,7 +52,6 @@ frappe.ui.form.on('User Access Request', {
 
             case "Submitted for Approval":
                 if (frappe.user.has_role("ETMS Profile-Perms Manager")) {
-
                     frm.add_custom_button(__("Approve"), function () {
                         set_status(frm, "Approved");
                     }, __('Workflow'));
@@ -67,39 +65,160 @@ frappe.ui.form.on('User Access Request', {
     },
 
     onload: function (frm) {
-        // Initialize editors exactly like core User doctype
-        if (frm.fields_dict.roles_html) {
-            const role_area = $('<div class="role-editor">').appendTo(frm.fields_dict.roles_html.wrapper);
-            frm.roles_editor = new frappe.RoleEditor(role_area, frm);
-        }
+        // Initialize editors only after dependencies are loaded
+        frappe.require([
+            'assets/frappe/js/frappe/form/controls/role_editor.js',
+            'assets/frappe/js/frappe/form/controls/module_editor.js'
+        ], function () {
+            // Initialize role editor
+            if (frm.fields_dict.roles_html) {
+                const role_area = $('<div class="role-editor">').appendTo(frm.fields_dict.roles_html.wrapper);
+                frm.roles_editor = new frappe.RoleEditor(role_area, frm);
 
-        if (frm.fields_dict.modules_html) {
-            const module_area = $('<div class="module-editor">').appendTo(frm.fields_dict.modules_html.wrapper);
-            frm.module_editor = new frappe.ModuleEditor(frm, module_area);
-        }
-
-        // Load saved data if exists
-        if (frm.doc.roles_data) {
-            try {
-                const roles = JSON.parse(frm.doc.roles_data);
-                frm.roles_editor.multicheck.set_checked_options(roles);
-            } catch (e) {
-                console.error("Error loading roles:", e);
+                // Load saved roles if exists
+                if (frm.doc.roles_data) {
+                    try {
+                        const roles = JSON.parse(frm.doc.roles_data);
+                        setTimeout(() => {
+                            frm.roles_editor.multicheck.set_checked_options(roles);
+                        }, 300);
+                    } catch (e) {
+                        console.error("Error loading roles:", e);
+                    }
+                }
             }
-        }
 
-        if (frm.doc.modules_data) {
-            try {
-                const modules = JSON.parse(frm.doc.modules_data);
-                frm.module_editor.multicheck.set_checked_options(modules);
-            } catch (e) {
-                console.error("Error loading modules:", e);
+            // Initialize module editor with proper error handling
+            if (frm.fields_dict.modules_html) {
+                const module_area = $('<div class="module-editor">').appendTo(frm.fields_dict.modules_html.wrapper);
+
+                // Ensure all_modules is available
+                if (!frappe.all_modules) {
+                    frappe.all_modules = frappe.boot.allowed_modules || [];
+                }
+
+                frm.module_editor = new frappe.ModuleEditor(frm, module_area);
+
+                // Load saved modules if exists
+                if (frm.doc.modules_data) {
+                    try {
+                        const modules = JSON.parse(frm.doc.modules_data);
+                        setTimeout(() => {
+                            frm.module_editor.multicheck.set_checked_options(modules);
+                        }, 300);
+                    } catch (e) {
+                        console.error("Error loading modules:", e);
+                    }
+                }
             }
-        }
 
-        // Setup email validation (your existing implementation)
+            // Initialize readonly editors
+            initialize_readonly_editors(frm);
+        });
+
+        // Setup email validation
         setup_email_validation(frm);
     },
+
+    target_user: function (frm) {
+        if (frm.doc.target_user && frm.doc.change_type === "Edit User Data / Roles") {
+            // Load user data
+            frappe.call({
+                method: "frappe.client.get",
+                args: {
+                    doctype: "User",
+                    name: frm.doc.target_user
+                },
+                callback: function (response) {
+                    if (response.message) {
+                        const user = response.message;
+
+                        // Load roles
+                        frappe.call({
+                            method: "etms_permissions_controller.etms_permissions_controller.api.user_access_request.get_user_roles",
+                            args: {
+                                user: frm.doc.target_user
+                            },
+                            callback: function (role_response) {
+                                const roles = role_response.message || [];
+                                if (frm.readonly_roles_editor) {
+                                    frm.readonly_roles_editor.multicheck.set_checked_options(roles);
+                                }
+
+                                if (user.role_profile_name) {
+                                    frm.set_value("r_role_profile", user.role_profile_name);
+                                }
+                            }
+                        });
+
+                        // Load modules
+                        frappe.call({
+                            method: "etms_permissions_controller.etms_permissions_controller.api.user_access_request.get_user_modules",
+                            args: {
+                                user: frm.doc.target_user
+                            },
+                            callback: function (module_response) {
+                                const modules = module_response.message || [];
+                                if (frm.readonly_module_editor) {
+                                    frm.readonly_module_editor.multicheck.set_checked_options(modules);
+                                }
+
+                                if (user.module_profile) {
+                                    frm.set_value("r_module_profile", user.module_profile);
+                                }
+                            }
+                        });
+
+                        // Load user permissions
+                        frappe.call({
+                            method: "etms_permissions_controller.etms_permissions_controller.api.user_access_request.get_user_permissions",
+                            args: {
+                                user: frm.doc.target_user
+                            },
+                            callback: function (perm_response) {
+                                if (perm_response.message && perm_response.message.length > 0) {
+                                    frm.clear_table("r_user_permission_table");
+                                    perm_response.message.forEach(perm => {
+                                        let row = frm.add_child("r_user_permission_table");
+
+                                        // Required fields
+                                        row.user = perm.user || frm.doc.target_user;
+                                        row.allow_doc = perm.allow_doc;
+                                        row.for_value = perm.for_value;
+
+                                        // Optional fields with defaults
+                                        row.is_default = perm.is_default || 0;
+                                        row.hide_descendants = perm.hide_descendants || 0;
+                                        row.apply_to_all_doctypes = perm.apply_to_all_doctypes || 0;
+                                        row.applicable_for = perm.applicable_for || '';
+
+                                        // If you need to handle any additional custom fields:
+                                        // row.your_custom_field = perm.your_custom_field || default_value;
+                                    });
+                                    frm.refresh_field("r_user_permission_table");
+
+                                    // Optional: Show success message
+                                    frappe.show_alert({
+                                        message: __("Loaded {0} user permissions", [perm_response.message.length]),
+                                        indicator: 'green'
+                                    });
+                                } else {
+                                    frappe.show_alert({
+                                        message: __("No user permissions found"),
+                                        indicator: 'orange'
+                                    });
+                                }
+                            },
+                            error: function () {
+                                frappe.msgprint(__("Error loading user permissions"));
+                            }
+                        });
+                    }
+                }
+            });
+        }
+    },
+
 
     validate: function (frm) {
         // Save role selections
@@ -421,4 +540,26 @@ function reset_user_password(frm) {
             });
         }
     );
+}
+
+function initialize_readonly_editors(frm) {
+    // Initialize readonly role editor
+    if (frm.fields_dict.r_role_html) {
+        const readonly_role_area = $('<div class="role-editor">').appendTo(frm.fields_dict.r_role_html.wrapper);
+        frm.readonly_roles_editor = new frappe.RoleEditor(readonly_role_area, frm);
+        frm.readonly_roles_editor.set_read_only(true);
+    }
+
+    // Initialize readonly module editor
+    if (frm.fields_dict.r_module_html) {
+        const readonly_module_area = $('<div class="module-editor">').appendTo(frm.fields_dict.r_module_html.wrapper);
+
+        // Ensure all_modules is available
+        if (!frappe.all_modules) {
+            frappe.all_modules = frappe.boot.allowed_modules || [];
+        }
+
+        frm.readonly_module_editor = new frappe.ModuleEditor(frm, readonly_module_area);
+        frm.readonly_module_editor.set_read_only(true);
+    }
 }

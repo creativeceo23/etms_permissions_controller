@@ -64,6 +64,7 @@
    "label": "Apply To All Document Types"
   },
   {
+   "depends_on": "eval:!doc.apply_to_all_doctypes",
    "fieldname": "applicable_for",
    "fieldtype": "Link",
    "label": "Applicable For",
@@ -85,7 +86,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-07-22 07:07:38.610710",
+ "modified": "2025-07-23 09:44:11.695785",
  "modified_by": "Administrator",
  "module": "Etms Permissions Controller",
  "name": "New User Perm Table",

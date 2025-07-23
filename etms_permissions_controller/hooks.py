@@ -5,6 +5,9 @@ app_description = "This app for frappe Perms controller"
 app_email = "mostafaallam411@gmail.com"
 app_license = "mit"
 
+
+app_include_js = ["custom_js/user_access_request.min.js"]
+
 # Apps
 # ------------------
 
