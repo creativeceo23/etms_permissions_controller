@@ -11,8 +11,13 @@ frappe.ui.form.on('User Access Request', {
             return;
         }
 
+        // Don't show buttons for System Manager
+        if (frappe.user.has_role("System Manager")) {
+            return;
+        }
+
         // Show action buttons only for Approved status
-        if (frm.doc.status === "Approved") {
+        if (frm.doc.status === "Approved to Perform Request") {
             // Request Type Actions
             if (frm.doc.request_type === "New User") {
                 frm.add_custom_button(__("Create User"), function () {
@@ -51,9 +56,10 @@ frappe.ui.form.on('User Access Request', {
                 break;
 
             case "Submitted for Approval":
-                if (frappe.user.has_role("ETMS Profile-Perms Manager")) {
-                    frm.add_custom_button(__("Approve"), function () {
-                        set_status(frm, "Approved");
+                // Only show buttons for ETMS Profile-Perms Manager (and not System Manager)
+                if (frappe.user.has_role("ETMS Profile-Perms Manager") && !frappe.user.has_role("System Manager")) {
+                    frm.add_custom_button(__("Approved to Perform Request"), function () {
+                        set_status(frm, "Approved to Perform Request");
                     }, __('Workflow'));
 
                     frm.add_custom_button(__("Reject"), function () {
@@ -89,7 +95,7 @@ frappe.ui.form.on('User Access Request', {
             }
 
             // Initialize module editor with proper error handling
-            if (frm.fields_dict.modules_html) {
+            if (!frm.fields_dict.modules_html) {
                 const module_area = $('<div class="module-editor">').appendTo(frm.fields_dict.modules_html.wrapper);
 
                 // Ensure all_modules is available
@@ -118,6 +124,29 @@ frappe.ui.form.on('User Access Request', {
 
         // Setup email validation
         setup_email_validation(frm);
+    },
+    generate_password: function (frm) {
+        if (frm.doc.status === "Applied") {
+            frappe.msgprint("Password can't be regenerated after status is 'Applied'");
+            return;
+        }
+
+        // Generate password
+        const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        let password = '';
+        for (let i = 0; i < 15; i++) {
+            password += characters.charAt(Math.floor(Math.random() * characters.length));
+        }
+
+        // Set it to the field
+        frm.set_value('user_password', password);
+
+        // Show in dialog
+        frappe.msgprint({
+            title: "Generated Password",
+            message: `<b>${password}</b>`,
+            indicator: 'green'
+        });
     },
 
     target_user: function (frm) {
@@ -343,7 +372,7 @@ function create_user(frm) {
         __('Are you sure you want to create this user?'),
         function () {
             frappe.call({
-                method: "etms_permissions_controller.features.create_user.create_user_from_access_request",
+                method: "etms_permissions_controller.etms_permissions_controller.features.create_user.create_user_from_access_request",
                 args: {
                     docname: frm.doc.name
                 },

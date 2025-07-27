@@ -4,8 +4,6 @@
 import frappe
 from frappe.model.document import Document
 
-class UserAccessRequest(Document):
-    pass
 
 @frappe.whitelist()
 def get_user_roles(user):

@@ -10,7 +10,9 @@
   "naming_series",
   "request_type",
   "change_type",
+  "nu_send_welcome_email",
   "user_password",
+  "generate_password",
   "target_user",
   "new_password",
   "confirm_new_password",
@@ -39,6 +41,14 @@
   "r_block_module",
   "user_read_only_user_permissions_section",
   "r_user_permission_table",
+  "user_edit_data_section",
+  "e_email",
+  "e_first_name",
+  "e_middle_name",
+  "e_last_name",
+  "column_break_grrd",
+  "e_language",
+  "e_time_zone",
   "new_user_information_section",
   "nu_email",
   "nu_first_name",
@@ -47,7 +57,6 @@
   "column_break_flff",
   "nu_language",
   "nu_time_zone",
-  "nu_send_welcome_email",
   "new_user_role_and_role_profile_section",
   "role_profile_name",
   "roles_html",
@@ -72,6 +81,7 @@
   {
    "fieldname": "request_type",
    "fieldtype": "Select",
+   "in_list_view": 1,
    "label": "Request Type",
    "options": "\nNew User\nChange Existing User"
   },
@@ -79,7 +89,6 @@
    "depends_on": "eval:doc.request_type==\"Change Existing User\"",
    "fieldname": "change_type",
    "fieldtype": "Select",
-   "in_list_view": 1,
    "label": "Change Type",
    "mandatory_depends_on": "eval:doc.request_type==\"Change Existing User\"",
    "options": "\nEdit User Data / Roles\nDeactivate User\nPassword Reset"
@@ -94,7 +103,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Status",
-   "options": "Draft\nRejected\nSubmitted for Approval\nApproved\nApplied",
+   "options": "Draft\nRejected\nSubmitted for Approval\nApproved to Perform Request\nApproved\nApplied",
    "read_only": 1
   },
   {
@@ -165,9 +174,10 @@
   {
    "bold": 1,
    "default": "1",
+   "depends_on": "eval: doc.request_type === \"New User\"",
    "fieldname": "nu_send_welcome_email",
    "fieldtype": "Check",
-   "label": "Send Welcome Email"
+   "label": "Set password via Welcome Email"
   },
   {
    "fieldname": "user_permission_table",
@@ -259,10 +269,11 @@
    "label": "Module Data"
   },
   {
-   "depends_on": "eval:(doc.request_type === \"New User\")",
+   "depends_on": "eval: !doc.nu_send_welcome_email ",
    "fieldname": "user_password",
    "fieldtype": "Password",
-   "label": "User Password"
+   "label": "User Password",
+   "mandatory_depends_on": "eval: !doc.nu_send_welcome_email "
   },
   {
    "depends_on": "eval:(doc.change_type === \"Deactivate User\" || doc.change_type === \"Edit User Data / Roles\" || doc.change_type === \"Password Reset\" )",
@@ -277,7 +288,7 @@
    "depends_on": "eval: doc.change_type == \"Edit User Data / Roles\"",
    "fieldname": "user_readonly_data_section",
    "fieldtype": "Section Break",
-   "label": "User Readonly Data",
+   "label": "User Current Data",
    "read_only": 1
   },
   {
@@ -335,7 +346,7 @@
    "fetch_from": "target_user.send_welcome_email",
    "fieldname": "r_send_welcome_email",
    "fieldtype": "Check",
-   "label": "Send Welcome Email",
+   "label": " Send Welcome Email",
    "read_only": 1
   },
   {
@@ -343,7 +354,7 @@
    "depends_on": "eval: doc.change_type == \"Edit User Data / Roles\"",
    "fieldname": "user_readonly_role_section",
    "fieldtype": "Section Break",
-   "label": "User Readonly Role",
+   "label": "User Current Role",
    "read_only": 1
   },
   {
@@ -357,7 +368,8 @@
   {
    "fieldname": "r_role_html",
    "fieldtype": "HTML",
-   "label": "Roles HTML"
+   "label": "Roles HTML",
+   "read_only": 1
   },
   {
    "fieldname": "r_role_assign",
@@ -383,7 +395,7 @@
    "depends_on": "eval: doc.change_type == \"Edit User Data / Roles\"",
    "fieldname": "user_readonly_module_section",
    "fieldtype": "Section Break",
-   "label": "User Readonly Module",
+   "label": "User Current Module",
    "read_only": 1
   },
   {
@@ -413,7 +425,7 @@
    "depends_on": "eval: doc.change_type == \"Edit User Data / Roles\"",
    "fieldname": "user_read_only_user_permissions_section",
    "fieldtype": "Section Break",
-   "label": "User Read Only User Permissions"
+   "label": "User Current User Permissions"
   },
   {
    "fieldname": "r_user_permission_table",
@@ -421,30 +433,66 @@
    "label": "User Permission Table",
    "options": "New User Perm Table",
    "read_only": 1
+  },
+  {
+   "depends_on": "eval: !doc.nu_send_welcome_email ",
+   "fieldname": "generate_password",
+   "fieldtype": "Button",
+   "label": "Generate Password"
+  },
+  {
+   "fieldname": "e_email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "e_first_name",
+   "fieldtype": "Data",
+   "label": "First Name"
+  },
+  {
+   "fieldname": "e_middle_name",
+   "fieldtype": "Data",
+   "label": "Middle Name"
+  },
+  {
+   "fieldname": "e_last_name",
+   "fieldtype": "Data",
+   "label": "Last Name"
+  },
+  {
+   "fieldname": "column_break_grrd",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "e_language",
+   "fieldtype": "Link",
+   "label": "Language",
+   "options": "Language"
+  },
+  {
+   "fieldname": "e_time_zone",
+   "fieldtype": "Autocomplete",
+   "label": "Time Zone"
+  },
+  {
+   "depends_on": "eval: doc.change_type == \"Edit User Data / Roles\"",
+   "fieldname": "user_edit_data_section",
+   "fieldtype": "Section Break",
+   "label": "User Edit Data"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-07-23 09:42:56.299201",
+ "modified": "2025-07-27 13:59:31.208569",
  "modified_by": "Administrator",
  "module": "Etms Permissions Controller",
  "name": "User Access Request",
  "naming_rule": "By \"Naming Series\" field",
  "owner": "a.taher@ebkartms.com",
  "permissions": [
-  {
-   "create": 1,
-   "delete": 1,
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "System Manager",
-   "share": 1,
-   "write": 1
-  },
   {
    "create": 1,
    "delete": 1,
@@ -468,6 +516,11 @@
    "role": "ETMS Profile-Perms User",
    "share": 1,
    "write": 1
+  },
+  {
+   "email": 1,
+   "read": 1,
+   "role": "System Manager"
   }
  ],
  "row_format": "Dynamic",
