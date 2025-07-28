@@ -6,125 +6,96 @@ frappe.ui.form.on('User Access Request', {
         // Clear all existing buttons first
         frm.clear_custom_buttons();
 
-        // If status is Rejected, show no buttons
-        if (frm.doc.status === "Rejected") {
+        if (frm.doc.status === "Rejected" || frappe.user.has_role("System Manager")){
             return;
-        }
+        }else{
+            if(frm.doc.request_type){
+                if (frm.doc.status === "Approved to Perform Request") {
+                    // Request Type Actions
+                    if (frm.doc.request_type === "New User") {
+                        frm.add_custom_button(__("Create User"), function () {
+                            create_user(frm);
+                        }, __('Actions'));
+                    }
+                    else if (frm.doc.request_type === "Change Existing User") {
+                        switch (frm.doc.change_type) {
+                            case "Edit User Data / Roles":
+                                frm.add_custom_button(__("Update User"), function () {
+                                    update_existing_user(frm);
+                                }, __('Actions'));
+                                break;
 
-        // Don't show buttons for System Manager
-        if (frappe.user.has_role("System Manager")) {
-            return;
-        }
+                            case "Deactivate User":
+                                frm.add_custom_button(__("Deactivate User"), function () {
+                                    deactivate_user(frm);
+                                }, __('Actions'));
+                                break;
 
+                            case "Password Reset":
+                                frm.add_custom_button(__("Reset Password"), function () {
+                                    reset_user_password(frm);
+                                }, __('Actions'));
+                                break;
+                        }
+                    }
+                }
+
+                // Status Transition Buttons
+                switch (frm.doc.status) {
+                    case "Draft":
+                        frm.add_custom_button(__("Submit for Approval"), function () {
+                            set_status(frm, "Submitted for Approval");
+                        }, __('Workflow'));
+                        break;
+
+                    case "Submitted for Approval":
+                        // Only show buttons for ETMS Profile-Perms Manager (and not System Manager)
+                        if (frappe.user.has_role("ETMS Profile-Perms Manager") && !frappe.user.has_role("System Manager")) {
+                            frm.add_custom_button(__("Approved to Perform Request"), function () {
+                                set_status(frm, "Approved to Perform Request");
+                            }, __('Workflow'));
+
+                            frm.add_custom_button(__("Reject"), function () {
+                                set_status(frm, "Rejected");
+                            }, __('Workflow'));
+                        }
+                        break;
+                }
+
+
+            }
+            
+        }
         // Show action buttons only for Approved status
-        if (frm.doc.status === "Approved to Perform Request") {
-            // Request Type Actions
-            if (frm.doc.request_type === "New User") {
-                frm.add_custom_button(__("Create User"), function () {
-                    create_user(frm);
-                }, __('Actions'));
-            }
-            else if (frm.doc.request_type === "Change Existing User") {
-                switch (frm.doc.change_type) {
-                    case "Edit User Data / Roles":
-                        frm.add_custom_button(__("Update User"), function () {
-                            update_existing_user(frm);
-                        }, __('Actions'));
-                        break;
-
-                    case "Deactivate User":
-                        frm.add_custom_button(__("Deactivate User"), function () {
-                            deactivate_user(frm);
-                        }, __('Actions'));
-                        break;
-
-                    case "Password Reset":
-                        frm.add_custom_button(__("Reset Password"), function () {
-                            reset_user_password(frm);
-                        }, __('Actions'));
-                        break;
-                }
-            }
-        }
-
-        // Status Transition Buttons
-        switch (frm.doc.status) {
-            case "Draft":
-                frm.add_custom_button(__("Submit for Approval"), function () {
-                    set_status(frm, "Submitted for Approval");
-                }, __('Workflow'));
-                break;
-
-            case "Submitted for Approval":
-                // Only show buttons for ETMS Profile-Perms Manager (and not System Manager)
-                if (frappe.user.has_role("ETMS Profile-Perms Manager") && !frappe.user.has_role("System Manager")) {
-                    frm.add_custom_button(__("Approved to Perform Request"), function () {
-                        set_status(frm, "Approved to Perform Request");
-                    }, __('Workflow'));
-
-                    frm.add_custom_button(__("Reject"), function () {
-                        set_status(frm, "Rejected");
-                    }, __('Workflow'));
-                }
-                break;
-        }
+       
     },
-
     onload: function (frm) {
-        // Initialize editors only after dependencies are loaded
-        frappe.require([
-            'assets/frappe/js/frappe/form/controls/role_editor.js',
-            'assets/frappe/js/frappe/form/controls/module_editor.js'
-        ], function () {
-            // Initialize role editor
-            if (frm.fields_dict.roles_html) {
-                const role_area = $('<div class="role-editor">').appendTo(frm.fields_dict.roles_html.wrapper);
-                frm.roles_editor = new frappe.RoleEditor(role_area, frm);
 
-                // Load saved roles if exists
-                if (frm.doc.roles_data) {
-                    try {
-                        const roles = JSON.parse(frm.doc.roles_data);
-                        setTimeout(() => {
-                            frm.roles_editor.multicheck.set_checked_options(roles);
-                        }, 300);
-                    } catch (e) {
-                        console.error("Error loading roles:", e);
-                    }
-                }
+        if (frm.is_new() && frm.roles_editor) {
+            frm.roles_editor.reset();
+        }
+    
+            if (!frm.roles_editor) {
+                const role_area = $('<div class="role-editor">').appendTo(
+                    frm.fields_dict.roles_html.wrapper
+                );
+
+                frm.roles_editor = new frappe.RoleEditor(
+                    role_area,
+                    frm,
+                    frm.doc.role_profile_name ? 1 : 0
+                );
+
+                
+                    var module_area = $("<div>").appendTo(frm.fields_dict.modules_html.wrapper);
+                    frm.module_editor = new frappe.ModuleEditor(frm, module_area);
+                
+            } else {
+                frm.roles_editor.show();
             }
-
-            // Initialize module editor with proper error handling
-            if (!frm.fields_dict.modules_html) {
-                const module_area = $('<div class="module-editor">').appendTo(frm.fields_dict.modules_html.wrapper);
-
-                // Ensure all_modules is available
-                if (!frappe.all_modules) {
-                    frappe.all_modules = frappe.boot.allowed_modules || [];
-                }
-
-                frm.module_editor = new frappe.ModuleEditor(frm, module_area);
-
-                // Load saved modules if exists
-                if (frm.doc.modules_data) {
-                    try {
-                        const modules = JSON.parse(frm.doc.modules_data);
-                        setTimeout(() => {
-                            frm.module_editor.multicheck.set_checked_options(modules);
-                        }, 300);
-                    } catch (e) {
-                        console.error("Error loading modules:", e);
-                    }
-                }
-            }
-
-            // Initialize readonly editors
-            initialize_readonly_editors(frm);
-        });
-
-        // Setup email validation
-        setup_email_validation(frm);
+        
     },
+
     generate_password: function (frm) {
         if (frm.doc.status === "Applied") {
             frappe.msgprint("Password can't be regenerated after status is 'Applied'");
@@ -248,30 +219,13 @@ frappe.ui.form.on('User Access Request', {
         }
     },
 
-
-    validate: function (frm) {
-        // Save role selections
-        if (frm.roles_editor) {
-            const roles = frm.roles_editor.get_roles().checked_roles || [];
-            frm.set_value("roles_data", JSON.stringify(roles));
-        }
-
-        // Save module selections
-        if (frm.module_editor) {
-            const modules = frm.module_editor.multicheck.get_checked_options();
-            if (!modules || modules.length === 0) {
-                frappe.throw(__("Please select at least one module"));
-            }
-            frm.set_value("modules_data", JSON.stringify(modules));
-        }
-    },
-
-    // Exactly like core User implementation
     module_profile: function (frm) {
         if (frm.doc.module_profile) {
             frappe.call({
                 method: "frappe.core.doctype.user.user.get_module_profile",
-                args: { module_profile: frm.doc.module_profile },
+                args: {
+                    module_profile: frm.doc.module_profile,
+                },
                 callback: function (data) {
                     frm.set_value("block_modules", []);
                     $.each(data.message || [], function (i, v) {
@@ -279,7 +233,7 @@ frappe.ui.form.on('User Access Request', {
                         d.module = v.module;
                     });
                     frm.module_editor && frm.module_editor.show();
-                }
+                },
             });
         }
     },
@@ -289,7 +243,9 @@ frappe.ui.form.on('User Access Request', {
         if (frm.doc.role_profile_name) {
             frappe.call({
                 method: "frappe.core.doctype.user.user.get_role_profile",
-                args: { role_profile: frm.doc.role_profile_name },
+                args: {
+                    role_profile: frm.doc.role_profile_name,
+                },
                 callback: function (data) {
                     frm.set_value("roles", []);
                     $.each(data.message || [], function (i, v) {
@@ -297,34 +253,11 @@ frappe.ui.form.on('User Access Request', {
                         d.role = v.role;
                     });
                     frm.roles_editor.show();
-                }
+                },
             });
         }
-    }
+    },
 });
-
-// Your existing email validation function
-function setup_email_validation(frm) {
-    const email_field = frm.get_field('nu_email');
-    if (!email_field) return;
-
-    $(email_field.input).on('blur', function () {
-        const email = $(this).val();
-        const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
-        if (email && !isValid) {
-            $(this).css('border-color', 'red');
-            frappe.msgprint({
-                title: __('Invalid Email'),
-                message: __('Please enter a valid email address'),
-                indicator: 'red'
-            });
-        } else {
-            $(this).css('border-color', '');
-        }
-    });
-}
-
 
 function set_status(frm, new_status) {
     frappe.call({
@@ -571,24 +504,3 @@ function reset_user_password(frm) {
     );
 }
 
-function initialize_readonly_editors(frm) {
-    // Initialize readonly role editor
-    if (frm.fields_dict.r_role_html) {
-        const readonly_role_area = $('<div class="role-editor">').appendTo(frm.fields_dict.r_role_html.wrapper);
-        frm.readonly_roles_editor = new frappe.RoleEditor(readonly_role_area, frm);
-        frm.readonly_roles_editor.set_read_only(true);
-    }
-
-    // Initialize readonly module editor
-    if (frm.fields_dict.r_module_html) {
-        const readonly_module_area = $('<div class="module-editor">').appendTo(frm.fields_dict.r_module_html.wrapper);
-
-        // Ensure all_modules is available
-        if (!frappe.all_modules) {
-            frappe.all_modules = frappe.boot.allowed_modules || [];
-        }
-
-        frm.readonly_module_editor = new frappe.ModuleEditor(frm, readonly_module_area);
-        frm.readonly_module_editor.set_read_only(true);
-    }
-}

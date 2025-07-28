@@ -60,12 +60,10 @@
   "new_user_role_and_role_profile_section",
   "role_profile_name",
   "roles_html",
-  "roles_data",
   "roles",
   "new_user_module_and_module_profile_section",
   "module_profile",
   "modules_html",
-  "modules_data",
   "block_modules",
   "user_permissions_section",
   "user_permission_table"
@@ -103,7 +101,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Status",
-   "options": "Draft\nRejected\nSubmitted for Approval\nApproved to Perform Request\nApproved\nApplied",
+   "options": "Draft\nRejected\nSubmitted for Approval\nApproved to Perform Request\nApplied",
    "read_only": 1
   },
   {
@@ -255,18 +253,6 @@
    "fieldname": "new_user_information_section",
    "fieldtype": "Section Break",
    "label": "New User Information"
-  },
-  {
-   "fieldname": "roles_data",
-   "fieldtype": "Text",
-   "hidden": 1,
-   "label": "Role Data"
-  },
-  {
-   "fieldname": "modules_data",
-   "fieldtype": "Text",
-   "hidden": 1,
-   "label": "Module Data"
   },
   {
    "depends_on": "eval: !doc.nu_send_welcome_email ",
@@ -486,7 +472,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-07-27 13:59:31.208569",
+ "modified": "2025-07-28 06:24:37.157760",
  "modified_by": "Administrator",
  "module": "Etms Permissions Controller",
  "name": "User Access Request",
