@@ -6,10 +6,10 @@ frappe.ui.form.on('User Access Request', {
         // Clear all existing buttons first
         frm.clear_custom_buttons();
 
-        if (frm.doc.status === "Rejected" || frappe.user.has_role("System Manager")){
+        if (frm.doc.status === "Rejected" || frappe.user.has_role("System Manager")) {
             return;
-        }else{
-            if(frm.doc.request_type){
+        } else {
+            if (frm.doc.request_type) {
                 if (frm.doc.status === "Approved to Perform Request") {
                     // Request Type Actions
                     if (frm.doc.request_type === "New User") {
@@ -64,36 +64,53 @@ frappe.ui.form.on('User Access Request', {
 
 
             }
-            
+
         }
-        // Show action buttons only for Approved status
-       
     },
     onload: function (frm) {
 
         if (frm.is_new() && frm.roles_editor) {
             frm.roles_editor.reset();
         }
-    
-            if (!frm.roles_editor) {
-                const role_area = $('<div class="role-editor">').appendTo(
-                    frm.fields_dict.roles_html.wrapper
-                );
 
-                frm.roles_editor = new frappe.RoleEditor(
-                    role_area,
-                    frm,
-                    frm.doc.role_profile_name ? 1 : 0
-                );
+        if (!frm.roles_editor) {
+            const role_area = $('<div class="role-editor">').appendTo(
+                frm.fields_dict.roles_html.wrapper
+            );
 
-                
-                    var module_area = $("<div>").appendTo(frm.fields_dict.modules_html.wrapper);
-                    frm.module_editor = new frappe.ModuleEditor(frm, module_area);
-                
-            } else {
-                frm.roles_editor.show();
-            }
-        
+            frm.roles_editor = new frappe.RoleEditor(
+                role_area,
+                frm,
+                frm.doc.role_profile_name ? 1 : 0
+            );
+
+
+            var module_area = $("<div>").appendTo(frm.fields_dict.modules_html.wrapper);
+            frm.module_editor = new frappe.ModuleEditor(frm, module_area);
+
+        } else {
+            frm.roles_editor.show();
+        }
+
+        if (frm.doc.request_type === "Change Existing User" && frm.doc.target_user) {
+            const role_area = $('<div class="role-editor">')
+                .css("pointer-events", "none")
+                .appendTo(frm.fields_dict.r_role_html.wrapper);
+
+
+            frm.roles_editor = new frappe.RoleEditor(
+                role_area,
+                frm,
+                frm.doc.role_profile_name ? 1 : 0
+            );
+
+
+            var module_area = $("<div>")
+                .css("pointer-events", "none")
+                .appendTo(frm.fields_dict.r_module_html.wrapper);
+            frm.module_editor = new frappe.ModuleEditor(frm, module_area);
+
+        }
     },
 
     generate_password: function (frm) {
@@ -119,6 +136,87 @@ frappe.ui.form.on('User Access Request', {
             indicator: 'green'
         });
     },
+
+   
+
+    module_profile: function (frm) {
+        if (frm.doc.module_profile) {
+            frappe.call({
+                method: "frappe.core.doctype.user.user.get_module_profile",
+                args: {
+                    module_profile: frm.doc.module_profile,
+                },
+                callback: function (data) {
+                    frm.set_value("block_modules", []);
+                    $.each(data.message || [], function (i, v) {
+                        let d = frm.add_child("block_modules");
+                        d.module = v.module;
+                    });
+                    frm.module_editor && frm.module_editor.show();
+                },
+            });
+        }
+    },
+
+    // Exactly like core User implementation
+    role_profile_name: function (frm) {
+        if (frm.doc.role_profile_name) {
+            frappe.call({
+                method: "frappe.core.doctype.user.user.get_role_profile",
+                args: {
+                    role_profile: frm.doc.role_profile_name,
+                },
+                callback: function (data) {
+                    frm.set_value("roles", []);
+                    $.each(data.message || [], function (i, v) {
+                        var d = frm.add_child("roles");
+                        d.role = v.role;
+                    });
+                    frm.roles_editor.show();
+                },
+            });
+        }
+    },
+    // // this is for  read only fiels 
+    // r_module_profile: function (frm) {
+    //     if (frm.doc.r_module_profile) {
+    //         frappe.call({
+    //             method: "frappe.core.doctype.user.user.get_module_profile",
+    //             args: {
+    //                 module_profile: frm.doc.r_module_profile,
+    //             },
+    //             callback: function (data) {
+    //                 frm.set_value("r_block_module", []);
+    //                 $.each(data.message || [], function (i, v) {
+    //                     let d = frm.add_child("r_block_module");
+    //                     d.module = v.module;
+    //                 });
+    //                 frm.module_editor && frm.module_editor.show();
+    //             },
+    //         });
+    //     }
+    // },
+
+    // // Exactly like core User implementation
+    // r_role_profile: function (frm) {
+    //     if (frm.doc.r_role_profile) {
+    //         frappe.call({
+    //             method: "frappe.core.doctype.user.user.get_role_profile",
+    //             args: {
+    //                 role_profile: frm.doc.r_role_profile,
+    //             },
+    //             callback: function (data) {
+    //                 frm.set_value("r_role_assign", []);
+    //                 $.each(data.message || [], function (i, v) {
+    //                     var d = frm.add_child("r_role_assign");
+    //                     d.role = v.role;
+    //                 });
+    //                 frm.roles_editor.show();
+    //             },
+    //         });
+    //     }
+    // },
+
 
     target_user: function (frm) {
         if (frm.doc.target_user && frm.doc.change_type === "Edit User Data / Roles") {
@@ -215,45 +313,6 @@ frappe.ui.form.on('User Access Request', {
                         });
                     }
                 }
-            });
-        }
-    },
-
-    module_profile: function (frm) {
-        if (frm.doc.module_profile) {
-            frappe.call({
-                method: "frappe.core.doctype.user.user.get_module_profile",
-                args: {
-                    module_profile: frm.doc.module_profile,
-                },
-                callback: function (data) {
-                    frm.set_value("block_modules", []);
-                    $.each(data.message || [], function (i, v) {
-                        let d = frm.add_child("block_modules");
-                        d.module = v.module;
-                    });
-                    frm.module_editor && frm.module_editor.show();
-                },
-            });
-        }
-    },
-
-    // Exactly like core User implementation
-    role_profile_name: function (frm) {
-        if (frm.doc.role_profile_name) {
-            frappe.call({
-                method: "frappe.core.doctype.user.user.get_role_profile",
-                args: {
-                    role_profile: frm.doc.role_profile_name,
-                },
-                callback: function (data) {
-                    frm.set_value("roles", []);
-                    $.each(data.message || [], function (i, v) {
-                        var d = frm.add_child("roles");
-                        d.role = v.role;
-                    });
-                    frm.roles_editor.show();
-                },
             });
         }
     },
