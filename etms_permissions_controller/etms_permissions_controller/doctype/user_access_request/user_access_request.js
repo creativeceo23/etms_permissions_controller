@@ -66,6 +66,10 @@ frappe.ui.form.on('User Access Request', {
     },
     onload: function (frm) {
 
+        if(frm.doc.status === "Applied"){
+            frm.disable_form();
+        }
+
         if (frm.is_new() && frm.roles_editor) {
             frm.roles_editor.reset();
         }
