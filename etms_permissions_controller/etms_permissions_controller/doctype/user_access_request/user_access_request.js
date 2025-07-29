@@ -3,15 +3,15 @@
 
 frappe.ui.form.on('User Access Request', {
     refresh: function (frm) {
-        // Clear all existing buttons first
         frm.clear_custom_buttons();
 
-        if (frm.doc.status === "Rejected" || frappe.user.has_role("System Manager")) {
-            return;
-        } else {
-            if (frm.doc.request_type) {
+        // زراير الأكشنز العامة تظهر لو معاه واحد من الاتنين دول
+        if (
+            frappe.user.has_role("ETMS Profile-Perms Manager") ||
+            frappe.user.has_role("ETMS Profile-Perms User")
+        ) {
+            if (frm.doc.status !== "Rejected" && frm.doc.request_type) {
                 if (frm.doc.status === "Approved to Perform Request") {
-                    // Request Type Actions
                     if (frm.doc.request_type === "New User") {
                         frm.add_custom_button(__("Create User"), function () {
                             create_user(frm);
@@ -40,7 +40,6 @@ frappe.ui.form.on('User Access Request', {
                     }
                 }
 
-                // Status Transition Buttons
                 switch (frm.doc.status) {
                     case "Draft":
                         frm.add_custom_button(__("Submit for Approval"), function () {
@@ -50,7 +49,7 @@ frappe.ui.form.on('User Access Request', {
 
                     case "Submitted for Approval":
                         // Only show buttons for ETMS Profile-Perms Manager (and not System Manager)
-                        if (frappe.user.has_role("ETMS Profile-Perms Manager") && !frappe.user.has_role("System Manager")) {
+                        if (frappe.user.has_role("ETMS Profile-Perms Manager")) {
                             frm.add_custom_button(__("Approved to Perform Request"), function () {
                                 set_status(frm, "Approved to Perform Request");
                             }, __('Workflow'));
@@ -61,11 +60,9 @@ frappe.ui.form.on('User Access Request', {
                         }
                         break;
                 }
-
-
             }
-
         }
+
     },
     onload: function (frm) {
 
@@ -275,9 +272,11 @@ frappe.ui.form.on('User Access Request', {
                             },
                             callback: function (perm_response) {
                                 if (perm_response.message && perm_response.message.length > 0) {
-                                    frm.clear_table("r_user_permission_table");
+                                    frm.clear_table("user_permission_table");
                                     perm_response.message.forEach(perm => {
-                                        let row = frm.add_child("r_user_permission_table");
+                                        console.log(perm);
+
+                                        let row = frm.add_child("user_permission_table");
 
                                         // Required fields
                                         row.user = perm.user || frm.doc.target_user;
@@ -290,12 +289,13 @@ frappe.ui.form.on('User Access Request', {
                                         row.apply_to_all_doctypes = perm.apply_to_all_doctypes || 0;
                                         row.applicable_for = perm.applicable_for || '';
 
-                                        // If you need to handle any additional custom fields:
-                                        // row.your_custom_field = perm.your_custom_field || default_value;
-                                    });
-                                    frm.refresh_field("r_user_permission_table");
+                                        // فقط حقل user_perm_doc_id
+                                        row.user_perm_doc_id = perm.docname || '';
 
-                                    // Optional: Show success message
+                                        // أي حقول إضافية لو محتاجها
+                                    });
+                                    frm.refresh_field("user_permission_table");
+
                                     frappe.show_alert({
                                         message: __("Loaded {0} user permissions", [perm_response.message.length]),
                                         indicator: 'green'
@@ -311,6 +311,7 @@ frappe.ui.form.on('User Access Request', {
                                 frappe.msgprint(__("Error loading user permissions"));
                             }
                         });
+
                     }
                 }
             });

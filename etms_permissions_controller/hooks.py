@@ -6,6 +6,18 @@ app_email = "mostafaallam411@gmail.com"
 app_license = "mit"
 
 
+fixtures = [
+    {
+        "dt": "Custom Field",
+        "filters": [
+            ["name", "in", ["User Permission-custom_by_user_access_request" ,
+                           "User Permission-custom_created_via_user_access_request",
+                            "User Permission-custom_column_break_xfcyx",
+                            "User Permission-custom_updated_by_user_access_request"]]
+        ]
+    }
+]
+
 app_include_js = ["custom_js/user_access_request.min.js"]
 
 # Apps
@@ -46,7 +58,7 @@ app_include_js = ["custom_js/user_access_request.min.js"]
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {"User Permission" : "public/js/user_permission.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -147,7 +159,11 @@ app_include_js = ["custom_js/user_access_request.min.js"]
 # 		"on_trash": "method"
 # 	}
 # }
-
+doc_events = {
+    "User Permission": {
+        "on_trash": "etms_permissions_controller.etms_permissions_controller.api.on_trash.on_trash"
+    }
+}
 # Scheduled Tasks
 # ---------------
 

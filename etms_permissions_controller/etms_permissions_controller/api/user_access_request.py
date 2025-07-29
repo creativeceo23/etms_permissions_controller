@@ -33,25 +33,33 @@ def get_user_modules(user):
 
 @frappe.whitelist()
 def get_user_permissions(user):
-    """Get all user permissions for a user with complete field mapping"""
     if not frappe.has_permission("User", "read", user):
         frappe.throw("Not permitted", frappe.PermissionError)
-    
-    # Get all fields from User Permission doctype
-    perm_fields = frappe.get_meta("User Permission").get_fieldnames_with_value()
-    
-    # Get all permissions for the user
-    permissions = frappe.get_all("User Permission",
+
+    perm_fields = [
+        "name",                   # <-- مهم جداً تضمينه هنا
+        "user",
+        "allow",
+        "for_value",
+        "is_default",
+        "hide_descendants",
+        "apply_to_all_doctypes",
+        "applicable_for"
+    ]
+
+    permissions = frappe.get_all(
+        "User Permission",
         filters={"user": user},
         fields=perm_fields
     )
-    
-    # Map standard fields to custom table fields
+
     mapped_permissions = []
     for perm in permissions:
         mapped_perm = {
+            "doctype": "User Permission",
+            "docname": perm.get("name"),   # اسم السجل
             "user": perm.get("user"),
-            "allow_doc": perm.get("allow"),  # Standard field is 'allow'
+            "allow_doc": perm.get("allow"),
             "for_value": perm.get("for_value"),
             "is_default": perm.get("is_default", 0),
             "hide_descendants": perm.get("hide_descendants", 0),
@@ -59,5 +67,5 @@ def get_user_permissions(user):
             "applicable_for": perm.get("applicable_for")
         }
         mapped_permissions.append(mapped_perm)
-    
+
     return mapped_permissions

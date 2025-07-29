@@ -11,61 +11,53 @@ def edit_user_role_and_module(docname):
         changed_fields = []
         permission_changes = {"added": 0, "removed": 0, "updated": 0}
 
-        # ==== 1. تحديث البيانات الأساسية مع مراعاة e_ و r_ الحقول ====
+        # ==== 1. Basic Info ====
         if doc.change_type == "Edit User Data / Roles":
-            # First Name: استعمل e_first_name لو موجود، وإلا r_first_name
-            if (hasattr(doc, 'e_first_name') and doc.e_first_name and user.first_name != doc.e_first_name):
+            if doc.e_first_name and user.first_name != doc.e_first_name:
                 user.first_name = doc.e_first_name
                 changed_fields.append("first name")
-            elif (hasattr(doc, 'r_first_name') and doc.r_first_name and user.first_name != doc.r_first_name):
+            elif doc.r_first_name and user.first_name != doc.r_first_name:
                 user.first_name = doc.r_first_name
                 changed_fields.append("first name")
 
-            # Middle Name
-            if (hasattr(doc, 'e_middle_name') and doc.e_middle_name and user.middle_name != doc.e_middle_name):
+            if doc.e_middle_name and user.middle_name != doc.e_middle_name:
                 user.middle_name = doc.e_middle_name
                 changed_fields.append("middle name")
-            elif (hasattr(doc, 'r_middle_name') and doc.r_middle_name and user.middle_name != doc.r_middle_name):
+            elif doc.r_middle_name and user.middle_name != doc.r_middle_name:
                 user.middle_name = doc.r_middle_name
                 changed_fields.append("middle name")
 
-            # Last Name
-            if (hasattr(doc, 'e_last_name') and doc.e_last_name and user.last_name != doc.e_last_name):
+            if doc.e_last_name and user.last_name != doc.e_last_name:
                 user.last_name = doc.e_last_name
                 changed_fields.append("last name")
-            elif (hasattr(doc, 'r_last_name') and doc.r_last_name and user.last_name != doc.r_last_name):
+            elif doc.r_last_name and user.last_name != doc.r_last_name:
                 user.last_name = doc.r_last_name
                 changed_fields.append("last name")
 
-            # Language
-            if (hasattr(doc, 'e_language') and doc.e_language and user.language != doc.e_language):
+            if doc.e_language and user.language != doc.e_language:
                 user.language = doc.e_language
                 changed_fields.append("language")
-            elif (hasattr(doc, 'r_language') and doc.r_language and user.language != doc.r_language):
+            elif doc.r_language and user.language != doc.r_language:
                 user.language = doc.r_language
                 changed_fields.append("language")
 
-            # Time Zone
-            if (hasattr(doc, 'e_time_zone') and doc.e_time_zone and user.time_zone != doc.e_time_zone):
+            if doc.e_time_zone and user.time_zone != doc.e_time_zone:
                 user.time_zone = doc.e_time_zone
                 changed_fields.append("time zone")
-            elif (hasattr(doc, 'r_time_zone') and doc.r_time_zone and user.time_zone != doc.r_time_zone):
+            elif doc.r_time_zone and user.time_zone != doc.r_time_zone:
                 user.time_zone = doc.r_time_zone
                 changed_fields.append("time zone")
 
-        # ==== 2. تحديث الرولز فقط لو فيه تغيير ====
+        # ==== 2. Roles ====
         role_changed = False
         if doc.has_value_changed("role_profile_name") or doc.has_value_changed("roles"):
-            # تحقق من اختلاف role_profile_name
             if doc.role_profile_name != user.role_profile_name:
                 role_changed = True
-            else:
-                # تحقق اختلاف الرولز في حالة عدم وجود role_profile_name
-                if not doc.role_profile_name:
-                    current_roles = {r.role for r in user.roles}
-                    new_roles = {r.role for r in doc.roles}
-                    if current_roles != new_roles:
-                        role_changed = True
+            elif not doc.role_profile_name:
+                current_roles = {r.role for r in user.roles}
+                new_roles = {r.role for r in doc.roles}
+                if current_roles != new_roles:
+                    role_changed = True
 
         if role_changed:
             if doc.role_profile_name:
@@ -80,7 +72,7 @@ def edit_user_role_and_module(docname):
                 if doc.roles:
                     changed_fields.append(f"{len(doc.roles)} direct roles")
 
-        # ==== 3. تحديث الموديولز فقط لو فيه تغيير ====
+        # ==== 3. Module Profile / Block Modules ====
         module_changed = False
         if doc.has_value_changed("module_profile") or doc.has_value_changed("block_modules"):
             if doc.module_profile:
@@ -90,9 +82,7 @@ def edit_user_role_and_module(docname):
                     changed_fields.append("module profile")
                     module_changed = True
             else:
-                # بدون profile: تحديث block_modules
                 if doc.block_modules:
-                    # جمع الموديولات المسموح بها
                     profile_name = f"Custom Profile for {doc.target_user}"
                     blocked_modules = {row.module for row in doc.block_modules}
                     all_modules = {m.name for m in frappe.get_all("Module Def")}
@@ -119,19 +109,18 @@ def edit_user_role_and_module(docname):
                         changed_fields.append("module profile")
                         module_changed = True
                 else:
-                    # إزالة module_profile لو مفيش بيانات في block_modules
                     if user.module_profile:
                         user.module_profile = None
                         changed_fields.append("removed module profile")
                         module_changed = True
 
-        # ==== 4. تحديث صلاحيات المستخدم User Permissions فقط لو حصل تغيير ====
+        # ==== 4. User Permissions ====
         if doc.has_value_changed("user_permission_table"):
             existing_perms = frappe.get_all(
                 "User Permission",
                 filters={"user": doc.target_user},
                 fields=["name", "allow", "for_value", "is_default", 
-                       "apply_to_all_doctypes", "applicable_for", "hide_descendants"]
+                        "apply_to_all_doctypes", "applicable_for", "hide_descendants"]
             )
             existing_map = {(p['allow'], p['for_value']): p for p in existing_perms}
             new_perms = doc.user_permission_table
@@ -151,8 +140,23 @@ def edit_user_role_and_module(docname):
                     to_update.append((existing['name'], new))
 
             for name in to_delete:
+                perm_doc = frappe.get_doc("User Permission", name)
+                # لو واحدة من الفلاغات true، خليه false
+                changed = False
+                if perm_doc.custom_created_via_user_access_request:
+                    perm_doc.custom_created_via_user_access_request = False
+                    changed = True
+                if perm_doc.custom_updated_by_user_access_request:
+                    perm_doc.custom_updated_by_user_access_request = False
+                    changed = True
+
+                if changed:
+                    perm_doc.save(ignore_permissions=True)
+
+                # بعد التحديث (لو حصل)، امسح السجل
                 frappe.delete_doc("User Permission", name, ignore_permissions=True)
                 permission_changes["removed"] += 1
+
 
             for p in to_add:
                 frappe.get_doc({
@@ -163,7 +167,8 @@ def edit_user_role_and_module(docname):
                     "is_default": p.is_default,
                     "apply_to_all_doctypes": p.apply_to_all_doctypes,
                     "applicable_for": p.applicable_for,
-                    "hide_descendants": p.hide_descendants
+                    "hide_descendants": p.hide_descendants,
+                    "custom_created_via_user_access_request": 1
                 }).insert(ignore_permissions=True)
                 permission_changes["added"] += 1
 
@@ -173,7 +178,8 @@ def edit_user_role_and_module(docname):
                     "is_default": new_p.is_default,
                     "apply_to_all_doctypes": new_p.apply_to_all_doctypes,
                     "applicable_for": new_p.applicable_for,
-                    "hide_descendants": new_p.hide_descendants
+                    "hide_descendants": new_p.hide_descendants,
+                    "custom_updated_by_user_access_request": 1
                 })
                 perm.save(ignore_permissions=True)
                 permission_changes["updated"] += 1
@@ -188,7 +194,7 @@ def edit_user_role_and_module(docname):
                     perm_change_desc.append(f"{permission_changes['updated']} updated")
                 changed_fields.append(f"permissions ({', '.join(perm_change_desc)})")
 
-        # ==== 5. حفظ التغييرات لو حصل أي تحديث ====
+        # ==== 5. Final Save ====
         if changed_fields:
             user.save(ignore_permissions=True)
             change_details = "\n".join(f"- {field.capitalize()}" for field in changed_fields)
